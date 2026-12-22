@@ -6,9 +6,7 @@ export default defineConfig({
   datasource: {
     url: env("DATABASE_URL"),
   },
+  migrations: {
+    seed: "tsx prisma/seed.ts",
+  },
 });
-
-//defineconfig mendifinisikan konfigurasi prisma 
-//schema memberitahukan lokasi file schema prisma
-//mengambil alamat url database di .env
-
