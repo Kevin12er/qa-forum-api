@@ -1,132 +1,256 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Q&A Forum API (`qa-forum-api`)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+REST API sederhana untuk aplikasi forum tanya jawab (Q&A) yang dibangun menggunakan NestJS 12 (ESM), TypeScript, Prisma 7, dan PostgreSQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Seluruh endpoint menggunakan global prefix `/api`, dan dokumentasi interaktif tersedia melalui Swagger UI di `/api/docs`.
 
-## Description
+## Fitur Utama
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Registrasi dan login pengguna dengan password ter-hash menggunakan `bcrypt` (salt rounds: 10).
+- Autentikasi berbasis JWT (`Authorization: Bearer <accessToken>`) dengan masa berlaku token 2 hari.
+- Pengambilan profil pengguna berdasarkan ID (tanpa mengekspos password).
+- Operasi CRUD untuk thread dengan validasi kepemilikan (hanya pemilik thread yang dapat mengubah atau menghapus thread miliknya).
+- Validasi payload global menggunakan `ValidationPipe` (`whitelist: true`, `transform: true`, `forbidNonWhitelisted: true`).
+- Dokumentasi API otomatis dengan Swagger UI (`@nestjs/swagger`).
 
-## Project setup
+## Teknologi yang Digunakan
 
-```bash
-$ npm install
+- **Framework**: NestJS 12 (`@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/config`, `@nestjs/jwt`, `@nestjs/swagger`)
+- **Bahasa & Modul**: TypeScript 6 dengan mode ESM (`"type": "module"`)
+- **Database & ORM**: PostgreSQL dan Prisma 7 (`@prisma/client`, `@prisma/adapter-pg`, `pg`, `prisma`)
+- **Validasi DTO**: `class-validator` dan `class-transformer`
+- **Keamanan & Autentikasi**: `@nestjs/jwt` dan `bcrypt` (guard autentikasi saat ini menggunakan custom `AuthGuard` berbasis `JwtService`; paket `@nestjs/passport`, `passport`, dan `passport-jwt` juga terpasang di `dependencies` namun belum digunakan)
+- **Pengujian**: Vitest 4, Supertest, `@vitest/coverage-v8`
+- **Linting & Formatting**: Oxlint (`oxlint --type-aware`) dan Prettier
+
+## Struktur Proyek
+
+```text
+.
+├── prisma/
+│   ├── migrations/
+│   │   └── 20261221194550_init/
+│   │       └── migration.sql
+│   └── schema.prisma
+├── src/
+│   ├── auth/
+│   │   ├── dto/
+│   │   │   ├── login.dto.ts
+│   │   │   └── register.dto.ts
+│   │   ├── auth.controller.ts
+│   │   ├── auth.guard.ts
+│   │   ├── auth.module.ts
+│   │   └── auth.service.ts
+│   ├── generated/
+│   │   └── prisma/             # Hasil generate Prisma Client
+│   ├── prisma/
+│   │   ├── prisma.module.ts    # Modul global Prisma
+│   │   └── prisma.service.ts   # Koneksi PrismaClient dengan adapter PostgreSQL
+│   ├── threads/
+│   │   ├── dto/
+│   │   │   ├── create.dto.ts
+│   │   │   └── update.dto.ts
+│   │   ├── threads.controller.ts
+│   │   ├── threads.module.ts
+│   │   └── threads.service.ts
+│   ├── users/
+│   │   ├── users.controller.ts
+│   │   ├── users.module.ts
+│   │   └── users.service.ts
+│   ├── app.controller.ts       # File starter bawaan (tidak diregistrasikan di AppModule)
+│   ├── app.service.ts          # File starter bawaan (tidak diregistrasikan di AppModule)
+│   ├── app.module.ts
+│   └── main.ts
+├── test/
+│   └── app.e2e-spec.ts
+├── nest-cli.json
+├── package.json
+├── prisma.config.ts
+├── tsconfig.json
+├── vitest.config.ts
+└── vitest.config.e2e.ts
 ```
 
-## Compile and run the project
+## Skema Database
 
-```bash
-# development
-$ npm run start
+Didefinisikan di [prisma/schema.prisma](prisma/schema.prisma):
 
-# watch mode
-$ npm run start:dev
+- **User**
+  - `id`: `String` (UUID, Primary Key)
+  - `username`: `String`
+  - `email`: `String` (Unique)
+  - `password`: `String` (disimpan dalam bentuk hash bcrypt)
+  - `createdAt`: `DateTime` (default `now()`)
+  - `threads`: relasi one-to-many ke `Thread`
 
-# production mode
-$ npm run start:prod
+- **Thread**
+  - `id`: `String` (UUID, Primary Key)
+  - `title`: `String`
+  - `content`: `String`
+  - `userId`: `String` (Foreign Key ke `User.id`)
+  - `user`: relasi ke `User`
+  - `createdAt`: `DateTime` (default `now()`)
+  - `updatedAt`: `DateTime` (`@updatedAt`)
+
+Prisma Client di-generate ke direktori `src/generated/prisma` dan terhubung ke PostgreSQL melalui `@prisma/adapter-pg` pada `PrismaService`.
+
+## Variabel Lingkungan
+
+Buat file `.env` di root proyek dengan variabel berikut:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public"
+JWT_SECRET="ganti-dengan-secret-key-yang-kuat"
+PORT=3000
 ```
 
-## Run tests
+Keterangan:
+- `DATABASE_URL`: connection string PostgreSQL yang digunakan oleh `prisma.config.ts` dan `PrismaService`.
+- `JWT_SECRET`: kunci rahasia untuk menandatangani dan memverifikasi JWT di `AuthModule` (jika tidak diisi, fallback default adalah `'secretkey'`).
+- `PORT`: port server HTTP (opsional, default `3000`).
+
+## Cara Menjalankan
+
+### Prasyarat
+
+- Node.js dan npm
+- PostgreSQL aktif
+
+### Langkah Setup
+
+1. Install dependencies:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
 ```
 
-## Deployment
+2. Buat file `.env` sesuai bagian [Variabel Lingkungan](#variabel-lingkungan).
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+3. Generate Prisma Client dan jalankan migrasi database:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npx prisma generate
+npx prisma migrate deploy
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+Untuk lingkungan development lokal yang membuat atau menerapkan migrasi baru:
 
 ```bash
-$ npx @nestjs/observe link
+npx prisma migrate dev
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
+4. Jalankan aplikasi:
 
 ```bash
-$ npm install @nestjs/observe
+# Development (watch mode)
+npm run start:dev
+
+# Development standar
+npm run start
+
+# Production
+npm run build
+npm run start:prod
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+5. Buka dokumentasi Swagger UI di browser:
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+```text
+http://localhost:3000/api/docs
+```
 
-## Resources
+## Daftar Endpoint API
 
-Check out a few resources that may come in handy when working with NestJS:
+Base URL default: `http://localhost:3000/api`
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### Auth (`/api/auth`)
 
-## Support
+| Method | Endpoint | Auth | Deskripsi |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Tidak | Mendaftarkan pengguna baru. Mengembalikan `id`, `username`, `email`, dan `createdAt`. Mengembalikan `409 Conflict` jika email sudah terdaftar. |
+| `POST` | `/api/auth/login` | Tidak | Login menggunakan `email` dan `password`. Mengembalikan `id`, `username`, `email`, dan `accessToken`. Mengembalikan `401 Unauthorized` jika kredensial salah. |
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Validasi body:
+- `RegisterDto`: `username` (wajib, string, di-trim), `email` (wajib, format email valid), `password` (wajib, string, minimal 6 karakter).
+- `LoginDto`: `email` (wajib, string, di-trim, format email valid), `password` (wajib, string).
 
-## Stay in touch
+Contoh request register:
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```json
+{
+  "username": "budi",
+  "email": "budi@example.com",
+  "password": "password123"
+}
+```
 
-## License
+Contoh request login:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```json
+{
+  "email": "budi@example.com",
+  "password": "password123"
+}
+```
+
+### Users (`/api/users`)
+
+| Method | Endpoint | Auth | Deskripsi |
+| --- | --- | --- | --- |
+| `GET` | `/api/users/:id` | Tidak | Mengambil data pengguna berdasarkan ID (`id`, `username`, `email`, `createdAt`). Mengembalikan `404 Not Found` jika pengguna tidak ditemukan. |
+
+### Threads (`/api/threads`)
+
+| Method | Endpoint | Auth | Deskripsi |
+| --- | --- | --- | --- |
+| `POST` | `/api/threads` | Bearer JWT | Membuat thread baru milik pengguna yang sedang login. |
+| `GET` | `/api/threads` | Tidak | Mengambil seluruh daftar thread. |
+| `GET` | `/api/threads/my-threads` | Bearer JWT | Mengambil seluruh thread milik pengguna yang sedang login. |
+| `GET` | `/api/threads/:id` | Tidak | Mengambil detail thread berdasarkan ID. Mengembalikan `404 Not Found` jika tidak ditemukan. |
+| `PUT` | `/api/threads/:id` | Bearer JWT | Memperbarui thread berdasarkan ID. Mengembalikan `403 Forbidden` jika bukan pemilik thread. |
+| `DELETE` | `/api/threads/:id` | Bearer JWT | Menghapus thread berdasarkan ID. Mengembalikan `403 Forbidden` jika bukan pemilik thread. |
+
+Validasi body:
+- `CreateThreadDto`: `title` (wajib, string, di-trim, maksimal 20 karakter), `content` (wajib, string, di-trim, maksimal 100 karakter).
+- `UpdateThreadsDto`: menggunakan `PartialType(CreateThreadDto)`, sehingga `title` dan `content` bersifat opsional dengan batas validasi yang sama.
+
+Contoh request membuat thread:
+
+```json
+{
+  "title": "Cara pakai Prisma",
+  "content": "Bagaimana cara setup adapter PostgreSQL di Prisma 7?"
+}
+```
+
+Untuk endpoint yang membutuhkan autentikasi, sertakan header berikut:
+
+```text
+Authorization: Bearer <accessToken>
+```
+
+Pada payload JWT yang diterbitkan oleh `/api/auth/login`, klaim `sub` berisi `user.id` dan `email` berisi `user.email`.
+
+## Daftar Script npm
+
+| Script | Perintah | Keterangan |
+| --- | --- | --- |
+| `npm run build` | `nest build` | Compile TypeScript ke folder `dist/` |
+| `npm run start` | `nest start` | Menjalankan aplikasi |
+| `npm run start:dev` | `nest start --watch` | Menjalankan aplikasi dalam watch mode |
+| `npm run start:debug` | `nest start --debug --watch` | Menjalankan aplikasi dalam mode debug |
+| `npm run start:prod` | `node dist/main` | Menjalankan hasil build production |
+| `npm run lint` | `oxlint --type-aware src/ test/` | Menjalankan linter pada `src/` dan `test/` |
+| `npm run format` | `prettier --write "src/**/*.ts" "test/**/*.ts"` | Memformat kode sumber dan test |
+| `npm run test` | `vitest run` | Menjalankan unit test |
+| `npm run test:watch` | `vitest` | Menjalankan unit test dalam watch mode |
+| `npm run test:cov` | `vitest run --coverage` | Menjalankan unit test dengan laporan coverage |
+| `npm run test:debug` | `vitest --inspect-brk --no-file-parallelism` | Menjalankan unit test dalam mode debug |
+| `npm run test:e2e` | `vitest run --config ./vitest.config.e2e.ts` | Menjalankan e2e test |
+
+## Catatan
+
+- `src/app.controller.ts` dan `src/app.service.ts` masih merupakan file bawaan template NestJS dan tidak didaftarkan di `AppModule`.
+- Berkas pengujian (`*.spec.ts` dan `test/app.e2e-spec.ts`) sebagian besar masih berupa kerangka bawaan NestJS CLI dan belum dilengkapi mock `PrismaService`/`JwtService` maupun skenario uji untuk endpoint `auth`, `users`, dan `threads`.
+- `AuthModule` membaca `process.env.JWT_SECRET` langsung saat registrasi modul. Pastikan variabel lingkungan sudah termuat sebelum proses dijalankan.
+- Proyek ini berstatus `private: true` dengan lisensi `UNLICENSED` pada `package.json`.
