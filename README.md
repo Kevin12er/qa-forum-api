@@ -32,6 +32,8 @@ Seluruh endpoint menggunakan global prefix `/api`, dan dokumentasi interaktif te
 │   │   └── 20261221194550_init/
 │   │       └── migration.sql
 │   └── schema.prisma
+├── public/
+│   └── screenshots/            # Dokumentasi screenshot hasil uji Swagger UI
 ├── src/
 │   ├── auth/
 │   │   ├── dto/
@@ -166,25 +168,81 @@ Authorization: Bearer <accessToken>
 
 Pada payload JWT yang diterbitkan oleh `/api/auth/login`, klaim `sub` berisi `user.id` dan `email` berisi `user.email`.
 
-## Daftar Script npm
+## Dokumentasi Swagger UI
 
-| Script | Perintah | Keterangan |
-| --- | --- | --- |
-| `npm run build` | `nest build` | Compile TypeScript ke folder `dist/` |
-| `npm run start` | `nest start` | Menjalankan aplikasi |
-| `npm run start:dev` | `nest start --watch` | Menjalankan aplikasi dalam watch mode |
-| `npm run start:debug` | `nest start --debug --watch` | Menjalankan aplikasi dalam mode debug |
-| `npm run start:prod` | `node dist/main` | Menjalankan hasil build production |
-| `npm run lint` | `oxlint --type-aware src/ test/` | Menjalankan linter pada `src/` dan `test/` |
-| `npm run format` | `prettier --write "src/**/*.ts" "test/**/*.ts"` | Memformat kode sumber dan test |
-| `npm run test` | `vitest run` | Menjalankan unit test |
-| `npm run test:watch` | `vitest` | Menjalankan unit test dalam watch mode |
-| `npm run test:cov` | `vitest run --coverage` | Menjalankan unit test dengan laporan coverage |
-| `npm run test:debug` | `vitest --inspect-brk --no-file-parallelism` | Menjalankan unit test dalam mode debug |
-| `npm run test:e2e` | `vitest run --config ./vitest.config.e2e.ts` | Menjalankan e2e test |
+Berikut tangkapan layar hasil pengujian endpoint melalui Swagger UI (tersimpan di `public/screenshots/`):
 
-## Catatan
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="public/screenshots/postregister.png" width="100%" alt="POST /api/auth/register (201)" />
+      <h4>POST /api/auth/register (201)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/postlogin.png" width="100%" alt="POST /api/auth/login (201)" />
+      <h4>POST /api/auth/login (201)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/getuserid.png" width="100%" alt="GET /api/users/:id (200)" />
+      <h4>GET /api/users/:id (200)</h4>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="public/screenshots/postThread.png" width="100%" alt="POST /api/threads (201)" />
+      <h4>POST /api/threads (201)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/postthread401.png" width="100%" alt="POST /api/threads tanpa token (401)" />
+      <h4>POST /api/threads Tanpa Token (401)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/tokentidakvalid.png" width="100%" alt="POST /api/threads token tidak valid (401)" />
+      <h4>POST /api/threads Token Tidak Valid (401)</h4>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="public/screenshots/getallthreads.png" width="100%" alt="GET /api/threads (200)" />
+      <h4>GET /api/threads (200)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/getmythreads.png" width="100%" alt="GET /api/threads/my-threads (200)" />
+      <h4>GET /api/threads/my-threads (200)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/getapithreads.png" width="100%" alt="GET /api/threads/:id (200)" />
+      <h4>GET /api/threads/:id (200)</h4>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="public/screenshots/threadtidakada.png" width="100%" alt="Thread tidak ditemukan (404)" />
+      <h4>Thread Tidak Ditemukan (404)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/patchsukses.png" width="100%" alt="PUT /api/threads/:id (200)" />
+      <h4>PUT /api/threads/:id (200)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/error20karakterpatch.png" width="100%" alt="Validasi judul lebih dari 20 karakter (400)" />
+      <h4>Validasi Judul &gt; 20 Karakter (400)</h4>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="public/screenshots/bukanpemilikdata.png" width="100%" alt="Update bukan pemilik (403)" />
+      <h4>Update Bukan Pemilik (403)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/remove.png" width="100%" alt="DELETE /api/threads/:id (200)" />
+      <h4>DELETE /api/threads/:id (200)</h4>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/bukanpemilikhapus.png" width="100%" alt="Hapus bukan pemilik (403)" />
+      <h4>Hapus Bukan Pemilik (403)</h4>
+    </td>
+  </tr>
+</table>
 
-- `src/app.controller.ts` dan `src/app.service.ts` masih merupakan file bawaan template NestJS dan tidak didaftarkan di `AppModule`.
-- Berkas pengujian (`*.spec.ts` dan `test/app.e2e-spec.ts`) sebagian besar masih berupa kerangka bawaan NestJS CLI dan belum dilengkapi mock `PrismaService`/`JwtService` maupun skenario uji untuk endpoint `auth`, `users`, dan `threads`.
-- Proyek ini berstatus `private: true` dengan lisensi `UNLICENSED` pada `package.json`.
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5MjNhZTdhOS1jYzUyLTRjYTgtYmJlMi03MDQ4MmE1YjM1OWEiLCJlbWFpbCI6ImpvaG5kb2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTc5NzEyMjksImV4cCI6MTc5ODE0NDAyOX0.C6yUCMRtNJ-vyl8IafkDTnElIuRRwGSLLHDflO_3IUg
