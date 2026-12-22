@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
+
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateThreadDto } from './dto/create.dto.js';
 import { UpdateThreadsDto } from './dto/update.dto.js';
@@ -25,9 +30,63 @@ export class ThreadsService {
         userId: userId,
       },
     });
+  }
+
+  async findAll() {
+    return this.prisma.thread.findMany();
+  }
+
+  async findMyThreads(userId: string) {
+    return this.prisma.thread.findMany({
+      where: {
+        userId: userId,
+      },
+    });
+  }
+
+  async findOne(id: string) {
+    const findThread = await this.prisma.thread.findUnique({
+      where: {
+        id: id,
+      },
+    });
+
+    if (!findThread) {
+      throw new NotFoundException('Thread tidak ditemukan');
+    }
+
+    return findThread;
+  }
+
+  async update(id: string, userId: string, updateThreadDto: UpdateThreadsDto) {
+    const thread = await this.findOne(id);
+
+    if (thread.userId !== userId) {
+      throw new ForbiddenException('Kamu bukan pemilik thread ini');
+    }
+
+    return this.prisma.thread.update({
+      where: {
+        id: id,
+      },
+      data: {
+        title: updateThreadDto.title,
+        content: updateThreadDto.content,
+      },
+    });
   };
 
+  async remove(id: string, userId: string) {
+    const thread = await this.findOne(id);
 
+    if (thread.userId !== userId) {
+        throw new ForbiddenException('Kamu bukan pemilik thread ini')
+    }
 
-  
-}
+    return this.prisma.thread.delete({
+        where: {
+            id: id
+        }
+    })
+  };
+} 
