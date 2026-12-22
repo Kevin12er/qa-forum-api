@@ -244,5 +244,3 @@ Berikut tangkapan layar hasil pengujian endpoint melalui Swagger UI (tersimpan d
     </td>
   </tr>
 </table>
-
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5MjNhZTdhOS1jYzUyLTRjYTgtYmJlMi03MDQ4MmE1YjM1OWEiLCJlbWFpbCI6ImpvaG5kb2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTc5NzEyMjksImV4cCI6MTc5ODE0NDAyOX0.C6yUCMRtNJ-vyl8IafkDTnElIuRRwGSLLHDflO_3IUg
