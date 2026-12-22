@@ -94,74 +94,9 @@ Didefinisikan di [prisma/schema.prisma](prisma/schema.prisma):
 
 Prisma Client di-generate ke direktori `src/generated/prisma` dan terhubung ke PostgreSQL melalui `@prisma/adapter-pg` pada `PrismaService`.
 
-## Variabel Lingkungan
-
-Buat file `.env` di root proyek dengan variabel berikut:
-
-```env
-DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public"
-JWT_SECRET="ganti-dengan-secret-key-yang-kuat"
-PORT=3000
-```
-
-Keterangan:
-- `DATABASE_URL`: connection string PostgreSQL yang digunakan oleh `prisma.config.ts` dan `PrismaService`.
-- `JWT_SECRET`: kunci rahasia untuk menandatangani dan memverifikasi JWT di `AuthModule` (jika tidak diisi, fallback default adalah `'secretkey'`).
-- `PORT`: port server HTTP (opsional, default `3000`).
-
-## Cara Menjalankan
-
-### Prasyarat
-
-- Node.js dan npm
-- PostgreSQL aktif
-
-### Langkah Setup
-
-1. Install dependencies:
-
-```bash
-npm install
-```
-
-2. Buat file `.env` sesuai bagian [Variabel Lingkungan](#variabel-lingkungan).
-
-3. Generate Prisma Client dan jalankan migrasi database:
-
-```bash
-npx prisma generate
-npx prisma migrate deploy
-```
-
-Untuk lingkungan development lokal yang membuat atau menerapkan migrasi baru:
-
-```bash
-npx prisma migrate dev
-```
-
-4. Jalankan aplikasi:
-
-```bash
-# Development (watch mode)
-npm run start:dev
-
-# Development standar
-npm run start
-
-# Production
-npm run build
-npm run start:prod
-```
-
-5. Buka dokumentasi Swagger UI di browser:
-
-```text
-http://localhost:3000/api/docs
-```
-
 ## Daftar Endpoint API
 
-Base URL default: `http://localhost:3000/api`
+Seluruh endpoint menggunakan prefix `/api`.
 
 ### Auth (`/api/auth`)
 
@@ -252,5 +187,4 @@ Pada payload JWT yang diterbitkan oleh `/api/auth/login`, klaim `sub` berisi `us
 
 - `src/app.controller.ts` dan `src/app.service.ts` masih merupakan file bawaan template NestJS dan tidak didaftarkan di `AppModule`.
 - Berkas pengujian (`*.spec.ts` dan `test/app.e2e-spec.ts`) sebagian besar masih berupa kerangka bawaan NestJS CLI dan belum dilengkapi mock `PrismaService`/`JwtService` maupun skenario uji untuk endpoint `auth`, `users`, dan `threads`.
-- `AuthModule` membaca `process.env.JWT_SECRET` langsung saat registrasi modul. Pastikan variabel lingkungan sudah termuat sebelum proses dijalankan.
 - Proyek ini berstatus `private: true` dengan lisensi `UNLICENSED` pada `package.json`.
