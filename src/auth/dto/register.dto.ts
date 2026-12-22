@@ -6,7 +6,7 @@ export class RegisterDto {
     @Transform(({value}) => (typeof value === 'string' ? value.trim() : value))
     @IsNotEmpty({message: 'Field tidak boleh kosong'})
     @IsString({message: 'Masukkan nama yang valid'})
-    name: string
+    username: string
 
     @IsEmail({}, {message: 'Email tidak valid'})
     @IsNotEmpty({message: 'Email tidak boleh kosong'})
