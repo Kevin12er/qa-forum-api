@@ -34,13 +34,36 @@ export class AuthService {
         });
     }
 
+    //login
+    async login(createLoginDto: LoginDto) {
+        const isEmailExist = await this.prisma.user.findUnique({
+            where: {
+                email: createLoginDto.email
+            }
+        });
 
+        if(!isEmailExist) {
+            throw new UnauthorizedException('Email atau password salah')
+        };
 
+        const isPasswordValid = await bcrypt.compare(
+            createLoginDto.password,
+            isEmailExist.password
+        );
 
+        if(!isPasswordValid) {
+            throw new UnauthorizedException('Email atau password salah')
+        };
 
+        
+        const payload = { sub: isEmailExist.id, email: isEmailExist.email }
+        const accessToken = await this.jwtService.signAsync(payload)
 
-
-
-
-
+        return {
+            id: isEmailExist.id,
+            username: isEmailExist.username,
+            email: isEmailExist.email,
+            accessToken
+        }
+    }
 }
