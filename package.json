@@ -1,8 +1,8 @@
 {
   "name": "qa-forum-api",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
+  "description": "REST API sederhana untuk aplikasi forum tanya jawab (Q&A)",
+  "author": "Kevin Langga",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
