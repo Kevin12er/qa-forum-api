@@ -10,4 +10,5 @@
  */
 export type * from './models/User.js'
 export type * from './models/Thread.js'
+export type * from './models/Comment.js'
 export type * from './commonInputTypes.js'

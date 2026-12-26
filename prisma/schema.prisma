@@ -10,12 +10,13 @@ datasource db {
 
 
 model User {
-    id String @id @default(uuid())
-    username String
-    email String @unique
-    password String
-    createdAt DateTime @default(now())
-    threads Thread[]
+  id String @id @default(uuid())
+  username String
+  email String @unique
+  password String
+  createdAt DateTime @default(now())
+  threads Thread[]
+  comments Comment[]
 }
 
 model Thread {
@@ -24,6 +25,19 @@ model Thread {
   content   String
   userId    String
   user      User @relation(fields: [userId], references: [id])
+  comments  Comment[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Comment {
+  id        String @id @default(uuid())
+  content   String
+  userId    String
+  threadId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+  thread Thread @relation(fields: [threadId], references: [id])
 }

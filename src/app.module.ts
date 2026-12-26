@@ -9,6 +9,7 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { TransformResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import { APP_FILTER } from '@nestjs/core';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import { CommentsModule } from './comments/comments.module.js';
 
 
 @Module({
@@ -20,6 +21,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
     AuthModule,
     UsersModule,
     ThreadsModule,
+    CommentsModule,
   ],
   providers: [
     {
