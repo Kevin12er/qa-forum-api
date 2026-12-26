@@ -7,6 +7,8 @@ import { UsersModule } from './users/users.module.js';
 import { ThreadsModule } from './threads/threads.module.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { TransformResponseInterceptor } from './common/interceptors/response.interceptor.js';
+import { APP_FILTER } from '@nestjs/core';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 
 
 @Module({
@@ -21,9 +23,13 @@ import { TransformResponseInterceptor } from './common/interceptors/response.int
   ],
   providers: [
     {
-      provide: APP_INTERCEPTOR,
-      useClass: TransformResponseInterceptor
+      provide: APP_INTERCEPTOR, //Response sukse
+      useClass: TransformResponseInterceptor,
     },
+    {
+      provide: APP_FILTER, //menangani http execption
+      useClass: HttpExceptionFilter,
+    }
   ],
 })
 export class AppModule {}
