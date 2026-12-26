@@ -76,17 +76,18 @@ export class ThreadsService {
     });
   };
 
-  async remove(id: string, userId: string) {
+  async remove(id: string, userId: string): Promise<null> {
     const thread = await this.findOne(id);
 
     if (thread.userId !== userId) {
         throw new ForbiddenException('Kamu bukan pemilik thread ini')
     }
 
-    return this.prisma.thread.delete({
+    await this.prisma.thread.delete({
         where: {
             id: id
         }
-    })
+    });
+    return null
   };
 } 

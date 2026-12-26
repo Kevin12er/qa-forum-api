@@ -27,3 +27,8 @@ export type User = Prisma.UserModel
  * 
  */
 export type Thread = Prisma.ThreadModel
+/**
+ * Model Comment
+ * 
+ */
+export type Comment = Prisma.CommentModel
