@@ -57,7 +57,7 @@ export class ThreadsController {
     @Request() request: any,
   ) {
     const userId = request.user.sub;
-    return this.threadsService.update(id, userId, updateThreadsDto);
+    return this.threadsService.update(id, updateThreadsDto);
   }
 
   @Delete(':id')

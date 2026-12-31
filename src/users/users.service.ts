@@ -1,28 +1,17 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { UsersRepository } from './users.repository.js';
 
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly usersRepository: UsersRepository) {}
 
   async findOne(id: string) {
-    const user = await this.prisma.user.findUnique({
-      where: {
-        id,
-      },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        createdAt: true,
-      },
-    });
+    const user = await this.usersRepository.findUserById(id)
 
-    if (!user) {
-      throw new NotFoundException('UserId tidak ditemukan');
-    }
-
+    if(!user) {
+      throw new NotFoundException("Users tidak ditemukan");
+    };
     return user;
-  }
+  };
 }

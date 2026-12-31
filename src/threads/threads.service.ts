@@ -3,91 +3,61 @@ import {
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
-
-import { PrismaService } from '../prisma/prisma.service.js';
+import { ThreadsRepository } from './threads.repository.js';
 import { CreateThreadDto } from './dto/create.dto.js';
 import { UpdateThreadsDto } from './dto/update.dto.js';
 
 @Injectable()
 export class ThreadsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly threadsRepository: ThreadsRepository) {}
 
   async create(createThreadDto: CreateThreadDto, userId: string) {
-    const isUserValid = await this.prisma.user.findUnique({
-      where: {
-        id: userId,
-      },
-    });
+    const isUserValid = await this.threadsRepository.findUserById(userId);
 
     if (!isUserValid) {
       throw new NotFoundException('Akun tidak valid');
     }
 
-    return this.prisma.thread.create({
-      data: {
-        title: createThreadDto.title,
-        content: createThreadDto.content,
-        userId: userId,
-      },
-    });
-  }
+    const thread = await this.threadsRepository.create(
+      createThreadDto.title,
+      createThreadDto.content,
+      userId,
+    );
+
+    return thread;
+  };
 
   async findAll() {
-    return this.prisma.thread.findMany();
-  }
+    return this.threadsRepository.findAll();
+  };
 
   async findMyThreads(userId: string) {
-    return this.prisma.thread.findMany({
-      where: {
-        userId: userId,
-      },
-    });
-  }
+    return this.threadsRepository.findAllThreadsByUserId(userId);
+  };
 
   async findOne(id: string) {
-    const findThread = await this.prisma.thread.findUnique({
-      where: {
-        id: id,
-      },
-    });
+    const findThread = await this.threadsRepository.findThreadById(id);
 
     if (!findThread) {
       throw new NotFoundException('Thread tidak ditemukan');
     }
 
     return findThread;
-  }
+  };
 
-  async update(id: string, userId: string, updateThreadDto: UpdateThreadsDto) {
-    const thread = await this.findOne(id);
-
-    if (thread.userId !== userId) {
-      throw new ForbiddenException('Kamu bukan pemilik thread ini');
-    }
-
-    return this.prisma.thread.update({
-      where: {
-        id: id,
-      },
-      data: {
-        title: updateThreadDto.title,
-        content: updateThreadDto.content,
-      },
-    });
+  async update(id: string, updateThreadDto: UpdateThreadsDto) {
+    return this.threadsRepository.update(id, updateThreadDto);
   };
 
   async remove(id: string, userId: string): Promise<null> {
     const thread = await this.findOne(id);
 
     if (thread.userId !== userId) {
-        throw new ForbiddenException('Kamu bukan pemilik thread ini')
+      throw new ForbiddenException('Kamu bukan pemilik thread ini');
     }
 
-    await this.prisma.thread.delete({
-        where: {
-            id: id
-        }
-    });
-    return null
+    await this.threadsRepository.remove(id);
+
+    return null;
   };
-} 
+};
