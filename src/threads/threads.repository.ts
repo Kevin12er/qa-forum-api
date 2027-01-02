@@ -71,10 +71,17 @@ export class ThreadsRepository {
 
   //remove
   async remove(id: string) {
-    await this.prisma.thread.delete({
-      where: {
-        id: id,
-      },
-    });
+    await this.prisma.$transaction([
+      this.prisma.comment.deleteMany({
+        where: {
+          threadId: id,
+        },
+      }),
+      this.prisma.thread.delete({
+        where: {
+          id: id,
+        },
+      }),
+    ]);
   }
 }
